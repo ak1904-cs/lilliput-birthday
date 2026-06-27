@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Lilliput! 🎂</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;font-family:'Nunito',sans-serif;color:#fff;background:#06001a;}
+
+/* ===== CANVAS BG ===== */
+#bgCanvas{position:fixed;inset:0;z-index:0;}
+
+/* ===== PARTICLES LAYER ===== */
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none;}
+
+/* ===== PAGES ===== */
+.page{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:1.5rem 1.2rem 3.5rem;text-align:center;
+  opacity:0;pointer-events:none;transition:none;overflow:hidden;
+}
+.page.active{opacity:1;pointer-events:all;}
+.page.enter{animation:pgIn .55s cubic-bezier(.22,.68,0,1.2) forwards;}
+.page.leave{animation:pgOut .4s ease-in forwards;}
+@keyframes pgIn{from{opacity:0;transform:scale(.88) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pgOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.08)}}
+
+/* ===== BACKGROUNDS ===== */
+#p1{background:radial-gradient(ellipse at 50% 40%,#3a0070 0%,#06001a 70%);}
+#p2{background:radial-gradient(ellipse at 50% 40%,#001f50 0%,#06001a 70%);}
+#p3{background:radial-gradient(ellipse at 50% 50%,#1a1000 0%,#06001a 70%);}
+#p4{background:radial-gradient(ellipse at 50% 40%,#200030 0%,#06001a 70%);}
+#p5{background:radial-gradient(ellipse at 50% 50%,#003820 0%,#06001a 70%);}
+#p6{background:radial-gradient(ellipse at 50% 40%,#1a0030 0%,#06001a 70%);}
+#p7{background:radial-gradient(ellipse at 50% 60%,#1a0a00 0%,#06001a 70%);}
+#p8{background:radial-gradient(ellipse at 50% 40%,#001a30 0%,#06001a 70%);}
+
+/* ===== DOTS NAV ===== */
+#dots{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:7px;z-index:50;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;transition:all .3s;}
+.dot.active{background:#c44dff;width:26px;border-radius:4px;}
+
+/* ===== TYPOGRAPHY ===== */
+.pacifico{font-family:'Pacifico',cursive;}
+.grad{background:linear-gradient(135deg,#ffe066,#ff6b9d,#c44dff,#4fc3f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.grad-gold{background:linear-gradient(135deg,#ffe066,#ffb347);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.grad-green{background:linear-gradient(135deg,#00ffa3,#00c9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ===== PILL HIGHLIGHT ===== */
+.hl{display:inline-block;background:linear-gradient(90deg,#ffe066,#ff9f43);color:#1a0533;padding:1px 9px;border-radius:8px;font-weight:900;font-size:.85em;}
+
+/* ===== BIG BUTTONS ===== */
+.btn{
+  border:none;border-radius:60px;padding:16px 44px;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:1.05rem;
+  cursor:pointer;letter-spacing:.5px;transition:transform .15s,filter .2s;
+  position:relative;overflow:hidden;
+}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.12);opacity:0;transition:opacity .2s;}
+.btn:hover::after{opacity:1;}
+.btn:active{transform:scale(.95)!important;}
+.btn-purple{background:linear-gradient(135deg,#c44dff,#ff6b9d);box-shadow:0 6px 30px rgba(196,77,255,.55),0 0 60px rgba(196,77,255,.2);}
+.btn-gold{background:linear-gradient(135deg,#ffe066,#ff9f43);color:#1a0533;box-shadow:0 6px 30px rgba(255,200,0,.5);}
+.btn-green{background:linear-gradient(135deg,#00ffa3,#00c9ff);color:#001a10;box-shadow:0 6px 30px rgba(0,210,163,.5);}
+.btn-pink{background:linear-gradient(135deg,#ff6b9d,#ff4757);box-shadow:0 6px 30px rgba(255,71,87,.5);}
+.btn-blue{background:linear-gradient(135deg,#4fc3f7,#7c4dff);box-shadow:0 6px 30px rgba(79,195,247,.5);}
+
+@keyframes btnGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2) drop-shadow(0 0 16px rgba(255,255,255,.4))}}
+.btn{animation:btnGlow 2s ease infinite;}
+
+/* ===== GLASS CARD ===== */
+.glass{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:22px;padding:1.3rem 1.4rem;
+  backdrop-filter:blur(10px);
+}
+.glass-gold{
+  background:rgba(255,200,0,.08);
+  border:1px solid rgba(255,200,0,.3);
+  border-radius:22px;padding:1.3rem 1.4rem;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes floatYR{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes spinR{0%{transform:rotate(0)}100%{transform:rotate(-360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.3)}28%{transform:scale(1)}42%{transform:scale(1.2)}70%{transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(196,77,255,.5),0 0 40px rgba(196,77,255,.3)}50%{box-shadow:0 0 0 20px rgba(196,77,255,0),0 0 80px rgba(196,77,255,.6)}}
+@keyframes orbit{0%{transform:rotate(0deg) translateX(90px) rotate(0deg)}100%{transform:rotate(360deg) translateX(90px) rotate(-360deg)}}
+@keyframes orbit2{0%{transform:rotate(180deg) translateX(70px) rotate(-180deg)}100%{transform:rotate(540deg) translateX(70px) rotate(-540deg)}}
+@keyframes appear{0%{opacity:0;transform:scale(0) rotate(-20deg)}80%{transform:scale(1.1) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes koalaSway{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-8px)}}
+@keyframes electric{0%,100%{filter:drop-shadow(0 0 8px #ffe066)}50%{filter:drop-shadow(0 0 30px #ffe066) drop-shadow(0 0 60px #ff9f43)}}
+@keyframes ribbon{0%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.03)}100%{transform:rotate(-3deg) scale(1)}}
+
+.fu1{animation:fadeUp .6s .1s ease both;}
+.fu2{animation:fadeUp .6s .25s ease both;}
+.fu3{animation:fadeUp .6s .4s ease both;}
+.fu4{animation:fadeUp .6s .55s ease both;}
+.fu5{animation:fadeUp .6s .7s ease both;}
+
+/* ===== PAGE 1 — OPENING ===== */
+.p1-orbit-ring{
+  position:relative;width:220px;height:220px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.p1-center{
+  width:140px;height:140px;border-radius:50%;
+  background:linear-gradient(135deg,#c44dff,#ff6b9d,#ffe066);
+  display:flex;align-items:center;justify-content:center;
+  font-size:4rem;
+  animation:ringPulse 2s ease infinite, floatY 3s ease-in-out infinite;
+  position:relative;z-index:2;
+}
+.orbit-dot{position:absolute;width:18px;height:18px;border-radius:50%;top:50%;left:50%;margin:-9px;}
+.od1{background:#ffe066;animation:orbit 3s linear infinite;}
+.od2{background:#ff6b9d;animation:orbit 3s .5s linear infinite;}
+.od3{background:#c44dff;animation:orbit 3s 1s linear infinite;}
+.od4{background:#4fc3f7;animation:orbit2 4s linear infinite;}
+.od5{background:#ff9f43;animation:orbit2 4s 1s linear infinite;}
+.p1-ring-track{
+  position:absolute;inset:0;border-radius:50%;
+  border:2px dashed rgba(196,77,255,.3);
+  animation:spin 8s linear infinite;
+}
+.p1-ring-track2{
+  position:absolute;inset:20px;border-radius:50%;
+  border:1px dashed rgba(255,230,102,.2);
+  animation:spinR 6s linear infinite;
+}
+
+/* ===== PAGE 2 — 20TH ===== */
+.age-big{
+  font-family:'Pacifico',cursive;
+  font-size:clamp(5rem,20vw,8rem);
+  background:linear-gradient(135deg,#ffe066,#ff9f43,#ff6b9d);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(255,200,0,.4));
+  animation:pulse 2s ease infinite;
+  line-height:1;
+}
+.badge-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.badge{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  border-radius:30px;padding:7px 16px;font-size:.8rem;font-weight:800;letter-spacing:1px;
+  animation:fadeUp .6s ease both;
+}
+
+/* ===== PAGE 3 — PIKACHU ===== */
+.pika-big{cursor:pointer;position:relative;display:inline-block;animation:electric 2s ease infinite;}
+.pika-speech{
+  position:absolute;top:-14px;right:-55px;
+  background:#fff;color:#333;padding:7px 13px;
+  border-radius:18px 18px 18px 4px;font-size:11px;font-weight:900;white-space:nowrap;
+  animation:appear .5s 1.5s ease both,pulse 2s 2s ease infinite;
+}
+.pika-speech::after{content:'';position:absolute;bottom:-9px;left:14px;border:7px solid transparent;border-top-color:#fff;border-bottom:none;}
+.lightning-bg{
+  position:absolute;inset:-20px;z-index:-1;
+  background:radial-gradient(ellipse at center,rgba(255,220,0,.15) 0%,transparent 70%);
+  animation:pulse 1.5s ease infinite;
+}
+
+/* ===== PAGE 4 — 20 REASONS ===== */
+.reasons-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  max-height:310px;overflow-y:auto;width:100%;
+  padding-right:3px;
+}
+.reasons-grid::-webkit-scrollbar{width:3px;}
+.reasons-grid::-webkit-scrollbar-thumb{background:rgba(196,77,255,.5);border-radius:2px;}
+.rpill{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:13px;padding:9px 10px;cursor:pointer;
+  transition:all .2s;text-align:left;
+  animation:fadeUp .4s ease both;
+}
+.rpill:hover,.rpill:active{background:rgba(196,77,255,.25);transform:scale(1.04);border-color:rgba(196,77,255,.5);}
+.rpill .rn{display:block;font-size:.7rem;color:#ffe066;font-weight:900;margin-bottom:2px;}
+.rpill .rt{font-size:.75rem;color:rgba(255,255,255,.9);line-height:1.3;}
+
+/* ===== PAGE 5 — KOALA ===== */
+.koala-wrap{
+  position:relative;cursor:pointer;display:inline-block;
+  animation:koalaSway 3s ease-in-out infinite;
+}
+.koala-photo{
+  width:160px;height:160px;border-radius:50%;
+  object-fit:cover;object-position:center top;
+  border:4px solid #fff;
+  box-shadow:0 0 0 8px rgba(0,200,120,.3),0 0 60px rgba(0,200,120,.4);
+  animation:ringPulse 2s ease infinite;
+}
+.koala-badge{
+  position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#00ffa3,#00c9ff);color:#001a10;
+  border-radius:20px;padding:4px 14px;font-size:.75rem;font-weight:900;white-space:nowrap;
+}
+
+/* ===== PAGE 6 — ASH & PIKACHU TOGETHER ===== */
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:10px 0;}
+.char{text-align:center;}
+.char-lbl{font-size:.7rem;color:rgba(255,255,255,.6);font-weight:800;letter-spacing:1px;margin-top:5px;}
+.heart-mid{font-size:2.8rem;margin-bottom:28px;animation:heartbeat 1.5s ease infinite;}
+
+/* ===== PAGE 7 — LETTER ===== */
+.letter{
+  background:rgba(255,200,100,.07);
+  border:1px solid rgba(255,200,100,.25);
+  border-radius:20px;padding:1.2rem 1.3rem;
+  text-align:left;max-height:260px;overflow-y:auto;
+  animation:ribbon 4s ease-in-out infinite;
+}
+.letter::-webkit-scrollbar{width:3px;}
+.letter::-webkit-scrollbar-thumb{background:rgba(255,200,100,.4);border-radius:2px;}
+.letter p{font-size:.86rem;line-height:1.85;color:rgba(255,255,255,.9);}
+.letter .sig{margin-top:.8rem;font-family:'Pacifico',cursive;color:#ffe066;font-size:1rem;}
+
+/* ===== PAGE 8 — FINAL BLAST ===== */
+.final-emoji-ring{position:relative;width:200px;height:200px;flex-shrink:0;}
+.fem{position:absolute;font-size:2rem;top:50%;left:50%;width:36px;height:36px;margin:-18px;line-height:1;}
+.fe1{animation:orbit 4s linear infinite;}
+.fe2{animation:orbit 4s .5s linear infinite;}
+.fe3{animation:orbit 4s 1s linear infinite;}
+.fe4{animation:orbit 4s 1.5s linear infinite;}
+.fe5{animation:orbit 4s 2s linear infinite;}
+.fe6{animation:orbit2 5s linear infinite;}
+.final-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:4.5rem;animation:heartbeat 1.5s ease infinite;}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div id="fx"></div>
+<div id="dots"></div>
+
+<!-- ====== PAGE 1 — WELCOME ====== -->
+<div class="page active" id="p1">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.2rem;position:relative;z-index:2">
+    <div class="fu1" style="font-size:.75rem;letter-spacing:4px;color:rgba(255,255,255,.45);text-transform:uppercase">28 · June · 2006 → 2026</div>
+
+    <div class="p1-orbit-ring fu2" onclick="nextPage()">
+      <div class="p1-ring-track"></div>
+      <div class="p1-ring-track2"></div>
+      <div class="orbit-dot od1"></div>
+      <div class="orbit-dot od2"></div>
+      <div class="orbit-dot od3"></div>
+      <div class="orbit-dot od4"></div>
+      <div class="orbit-dot od5"></div>
+      <div class="p1-center">🎂</div>
+    </div>
+
+    <div class="pacifico grad fu3" style="font-size:clamp(2rem,9vw,3.2rem);line-height:1.2;filter:drop-shadow(0 0 20px rgba(196,77,255,.4))">
+      Happy Birthday<br>Lilliput! ✨
+    </div>
+
+    <div class="fu4" style="font-size:.9rem;color:rgba(255,255,255,.65)">
+      She's turning <span class="hl">20</span> & the world isn't ready 🌍
+    </div>
+
+    <button class="btn btn-purple fu5" onclick="nextPage()" style="margin-top:.3rem">
+      🎂 Begin the Magic!
+    </button>
+  </div>
+</div>
+
+<!-- ====== PAGE 2 — SHE'S 20 ====== -->
+<div class="page" id="p2">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.1rem;max-width:380px;position:relative;z-index:2">
+    <div class="fu1" style="font-size:.75rem;letter-spacing:3px;color:rgba(255,255,255,.45);text-transform:uppercase">She's officially</div>
+    <div class="age-big fu2">20</div>
+    <div class="pacifico fu3" style="font-size:1.4rem;color:rgba(255,255,255,.85)">years of pure magic ✨</div>
+
+    <div class="badge-row fu4">
+      <div class="badge" style="animation-delay:.1s;border-color:rgba(255,230,102,.4);color:#ffe066">⚡ Electric</div>
+      <div class="badge" style="animation-delay:.2s;border-color:rgba(196,77,255,.4);color:#c44dff">💜 Chaotic</div>
+      <div class="badge" style="animation-delay:.3s;border-color:rgba(255,107,157,.4);color:#ff6b9d">💛 Irreplaceable</div>
+    </div>
+
+    <div class="glass fu5" style="text-align:center">
+      <div style="font-size:.75rem;letter-spacing:2px;color:rgba(255,255,255,.4);text-transform:uppercase;margin-bottom:.5rem">Born on</div>
+      <div class="pacifico grad-gold" style="font-size:1.6rem">28 June 2006</div>
+      <div style="margin-top:.8rem;font-size:.85rem;color:rgba(255,255,255,.7);line-height:1.8">
+        You came into this world on a June day<br>and immediately made it <em>louder</em>. 💛
+      </div>
+    </div>
+
+    <button class="btn btn-gold" onclick="nextPage()">Next ⚡</button>
+  </div>
+</div>
+
+<!-- ====== PAGE 3 — PIKACHU ====== -->
+<div class="page" id="p3">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.1rem;position:relative;z-index:2">
+    <div class="fu1" style="font-size:.75rem;letter-spacing:3px;color:rgba(255,200,0,.6);text-transform:uppercase">⚡ Tap Pikachu! ⚡</div>
+
+    <div class="pika-big fu2" onclick="pikaTap(event)">
+      <div class="lightning-bg"></div>
+      <div class="pika-speech">Pika Pika!! 💛</div>
+      <svg width="190" height="190" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="42,60 28,10 62,42" fill="#FFD700"/>
+        <polygon points="47,56 36,18 60,44" fill="#222"/>
+        <polygon points="138,60 152,10 118,42" fill="#FFD700"/>
+        <polygon points="133,56 144,18 120,44" fill="#222"/>
+        <ellipse cx="90" cy="110" rx="52" ry="42" fill="#FFD700"/>
+        <ellipse cx="90" cy="82" rx="50" ry="46" fill="#FFD700"/>
+        <ellipse cx="58" cy="96" rx="15" ry="11" fill="#FF6B6B" opacity=".9"/>
+        <ellipse cx="122" cy="96" rx="15" ry="11" fill="#FF6B6B" opacity=".9"/>
+        <ellipse cx="72" cy="76" rx="10" ry="11" fill="#1a1a1a"/>
+        <ellipse cx="108" cy="76" rx="10" ry="11" fill="#1a1a1a"/>
+        <circle cx="76" cy="73" r="3.5" fill="white"/>
+        <circle cx="112" cy="73" r="3.5" fill="white"/>
+        <ellipse cx="90" cy="88" rx="4" ry="3" fill="#333"/>
+        <path d="M78,97 Q90,110 102,97" fill="none" stroke="#333" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse cx="90" cy="118" rx="30" ry="20" fill="#F5C842" opacity=".5"/>
+        <path d="M138,118 L160,92 L148,80 L168,62 L150,60" fill="none" stroke="#FFD700" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="70" cy="150" rx="21" ry="13" fill="#F5A623"/>
+        <ellipse cx="110" cy="150" rx="21" ry="13" fill="#F5A623"/>
+        <ellipse cx="40" cy="109" rx="14" ry="10" fill="#FFD700" transform="rotate(-20,40,109)"/>
+        <ellipse cx="140" cy="109" rx="14" ry="10" fill="#FFD700" transform="rotate(20,140,109)"/>
+        <polygon points="90,20 82,40 92,37 84,58 102,32 90,36" fill="#ffe066" stroke="#c44dff" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <div class="pacifico grad-gold fu3" style="font-size:2rem">You're MY Pikachu ⚡</div>
+    <div class="fu4" style="font-size:.88rem;color:rgba(255,255,255,.75);line-height:1.75;max-width:300px">
+      Electric. Unpredictable. Impossible to ignore.<br>That's you, Hansika — forever my <span class="hl">Lilliput</span>. 💛
+    </div>
+
+    <button class="btn btn-purple fu5" onclick="nextPage()">Next 💛</button>
+  </div>
+</div>
+
+<!-- ====== PAGE 4 — 20 REASONS ====== -->
+<div class="page" id="p4">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:.9rem;width:100%;max-width:400px;position:relative;z-index:2">
+    <div class="pacifico grad fu1" style="font-size:1.55rem;line-height:1.2">20 Reasons You're ✨<br>My Favourite Person</div>
+    <div class="fu2" style="font-size:.75rem;color:rgba(255,255,255,.4)">tap each one for magic 💛</div>
+    <div class="reasons-grid fu3" id="reasonsList"></div>
+    <button class="btn btn-green fu4" onclick="nextPage()">Next 🐨</button>
+  </div>
+</div>
+
+<!-- ====== PAGE 5 — KOALA ====== -->
+<div class="page" id="p5">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.2rem;max-width:360px;position:relative;z-index:2">
+    <div class="pacifico grad-green fu1" style="font-size:2rem">Her Spirit Animal 🐨</div>
+
+    <div class="koala-wrap fu2" onclick="koalaTap(event)">
+      <img class="koala-photo" src="koala.jpg" alt="Koala" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div style="display:none;width:160px;height:160px;border-radius:50%;background:linear-gradient(135deg,#003820,#001a10);border:4px solid #fff;align-items:center;justify-content:center;font-size:5rem">🐨</div>
+      <div class="koala-badge">Ash's Kola 🐨</div>
+    </div>
+    <div style="font-size:.72rem;color:rgba(255,255,255,.35)" class="fu3">👆 tap kola!</div>
+
+    <div class="glass-gold fu4" style="text-align:left">
+      <p style="font-size:.88rem;line-height:1.85;color:rgba(255,255,255,.88)">
+        This isn't just any koala, Lilliput — this is <span class="hl">your</span> koala. Your spirit animal. Soft on the outside, surprisingly unbothered, and low-key the coolest one in the room. 🐨<br><br>
+        Just like you — calm when it counts, iconic always, and impossible not to love. May your 20s be as cozy and legendary as a koala on a eucalyptus tree. 💚
+      </p>
+    </div>
+
+    <button class="btn btn-pink fu5" onclick="nextPage()">Next ⚡</button>
+  </div>
+</div>
+
+<!-- ====== PAGE 6 — ASH & PIKACHU ====== -->
+<div class="page" id="p6">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:380px;position:relative;z-index:2">
+    <div class="pacifico grad fu1" style="font-size:1.9rem">Ash &amp; Pikachu 💛</div>
+
+    <div class="duo fu2" onclick="duoTap(event)">
+      <!-- ASH -->
+      <div class="char" style="animation:floatY 3s .3s ease-in-out infinite">
+        <svg width="105" height="135" viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="18" width="54" height="26" rx="6" fill="#4fc3f7"/>
+          <rect x="8" y="38" width="74" height="8" rx="3" fill="#333"/>
+          <rect x="28" y="20" width="14" height="10" rx="2" fill="white"/>
+          <ellipse cx="45" cy="62" rx="28" ry="26" fill="#FDBCB4"/>
+          <ellipse cx="35" cy="60" rx="5" ry="6" fill="#333"/>
+          <ellipse cx="55" cy="60" rx="5" ry="6" fill="#333"/>
+          <circle cx="37" cy="58" r="2" fill="white"/>
+          <circle cx="57" cy="58" r="2" fill="white"/>
+          <path d="M20,70 L26,65 L22,72" fill="none" stroke="#333" stroke-width="1.5"/>
+          <path d="M64,70 L70,65 L66,72" fill="none" stroke="#333" stroke-width="1.5"/>
+          <path d="M36,76 Q45,84 54,76" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+          <rect x="22" y="86" width="46" height="30" rx="8" fill="#4fc3f7"/>
+          <path d="M45,86 L45,116" stroke="white" stroke-width="2"/>
+        </svg>
+        <div class="char-lbl">ME (ASH) 🎮</div>
+      </div>
+
+      <div class="heart-mid">💛</div>
+
+      <!-- PIKACHU -->
+      <div class="char" style="animation:floatY 3s ease-in-out infinite">
+        <svg width="105" height="135" viewBox="0 0 90 125" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="22,38 14,8 38,28" fill="#FFD700"/>
+          <polygon points="68,38 76,8 52,28" fill="#FFD700"/>
+          <ellipse cx="45" cy="64" rx="34" ry="30" fill="#FFD700"/>
+          <ellipse cx="45" cy="54" rx="30" ry="28" fill="#FFD700"/>
+          <ellipse cx="24" cy="64" rx="10" ry="7" fill="#FF6B6B" opacity=".85"/>
+          <ellipse cx="66" cy="64" rx="10" ry="7" fill="#FF6B6B" opacity=".85"/>
+          <ellipse cx="35" cy="50" rx="6" ry="7" fill="#1a1a1a"/>
+          <ellipse cx="55" cy="50" rx="6" ry="7" fill="#1a1a1a"/>
+          <circle cx="37" cy="47" r="2" fill="white"/>
+          <circle cx="57" cy="47" r="2" fill="white"/>
+          <path d="M38,64 Q45,72 52,64" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="45" cy="92" rx="28" ry="20" fill="#FFD700"/>
+        </svg>
+        <div class="char-lbl">LILLIPUT 💛</div>
+      </div>
+    </div>
+
+    <div class="glass fu3" style="text-align:center">
+      <p style="font-size:.87rem;line-height:1.8;color:rgba(255,255,255,.85)">
+        Ash without Pikachu is just a kid with a backpack.<br>
+        But together? <span class="hl">We're the whole show.</span><br><br>
+        One year in — and you're already the person I text first. That's rare. That's everything. ⚡
+      </p>
+    </div>
+
+    <button class="btn btn-purple fu4" onclick="nextPage()">💌 Almost there</button>
+  </div>
+</div>
+
+<!-- ====== PAGE 7 — LETTER ====== -->
+<div class="page" id="p7">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:380px;position:relative;z-index:2">
+    <div style="font-size:2.8rem;animation:heartbeat 1.5s ease infinite" class="fu1">💌</div>
+    <div class="pacifico grad fu2" style="font-size:1.7rem;line-height:1.2">A letter from<br>Ash to Pikachu</div>
+
+    <div class="letter fu3">
+      <p>
+        Lilliput,<br><br>
+        One year. Just one. And somehow you've slotted into my life like you were always supposed to be here.<br><br>
+        You are the kind of person who makes everything louder, funnier, and more alive. You've got this energy that's impossible to ignore — electric, just like Pikachu — and I think the universe knew exactly what it was doing when it put you in my path.<br><br>
+        I've been your friend for only a year, but I already know I'm lucky. Lucky to have someone who gets it, who shows up, who keeps it real — and who has a koala as a spirit animal, which honestly just makes sense. 🐨<br><br>
+        On your 20th birthday, I want you to know:<br>
+        You are <span class="hl">seen</span>. You are <span class="hl">celebrated</span>. You are so, so loved.<br><br>
+        Here's to your 20s — as wild and wonderful as you are. And may I be around for every ridiculous, beautiful chapter. ⚡<br><br>
+        Happy Birthday, Hansika. Happy Birthday, Lilliput.
+        <br><br>
+        <span class="sig">— Your Ash 💛</span>
+      </p>
+    </div>
+
+    <button class="btn btn-gold fu4" onclick="nextPage()">🎉 One More Surprise!</button>
+  </div>
+</div>
+
+<!-- ====== PAGE 8 — FINAL BLAST ====== -->
+<div class="page" id="p8">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.2rem;max-width:380px;position:relative;z-index:2">
+    <div class="pacifico grad fu1" style="font-size:clamp(1.8rem,7vw,2.5rem);line-height:1.2">
+      Happy 20th,<br>Lilliput! 🎂
+    </div>
+
+    <div class="final-emoji-ring fu2">
+      <div class="fem fe1">⭐</div>
+      <div class="fem fe2">💛</div>
+      <div class="fem fe3">🐨</div>
+      <div class="fem fe4">⚡</div>
+      <div class="fem fe5">🎊</div>
+      <div class="fem fe6">✨</div>
+      <div class="final-center">🎂</div>
+    </div>
+
+    <div class="glass-gold fu3" style="text-align:center">
+      <p style="font-size:.9rem;line-height:1.85;color:rgba(255,255,255,.9)">
+        You're electric ⚡ You're iconic 🌟<br>You're my Pikachu 💛 You're the koala 🐨<br><br>
+        <strong style="color:#ffe066">Here's to 20 years of YOU</strong><br>and to every adventure ahead. 🎉
+      </p>
+    </div>
+
+    <button class="btn btn-purple fu4" onclick="finalBlast()">🎆 Blast Confetti!!</button>
+    <button class="btn btn-blue fu5" onclick="goTo(1)" style="padding:10px 28px;font-size:.85rem;margin-top:-.5rem">↩ Play Again</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+const TOTAL=8;
+let cur=1;
+const COLORS=['#ffe066','#ff6b9d','#c44dff','#4fc3f7','#ff9f43','#00ffa3','#ff4757','#fff'];
+const GLITTERS=['⭐','✨','💛','⚡','🌟','💫','🎉','🎊','🐨','🎂'];
+
+// ===== BG CANVAS =====
+(function(){
+  const canvas=document.getElementById('bgCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,stars=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<120;i++) stars.push({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.8,a:Math.random(),da:.005+Math.random()*.015,c:COLORS[Math.floor(Math.random()*COLORS.length)]});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.a+=s.da; if(s.a>1||s.a<0) s.da*=-1;
+      ctx.beginPath();
+      ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+      ctx.fillStyle=s.c;
+      ctx.globalAlpha=s.a*.8;
+      ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===== DOTS =====
+(function(){
+  const d=document.getElementById('dots');
+  for(let i=1;i<=TOTAL;i++){
+    const dot=document.createElement('div');
+    dot.className='dot'+(i===1?' active':'');
+    dot.id='dot'+i;
+    dot.onclick=()=>goTo(i);
+    d.appendChild(dot);
+  }
+})();
+
+// ===== REASONS =====
+(function(){
+  const reasons=[
+    ["01","You get my weird jokes"],["02","Annoyingly talented"],
+    ["03","Makes boring days fun"],["04","Honest even when it stings"],
+    ["05","Your energy is contagious"],["06","Never makes things awkward"],
+    ["07","Low-key hilarious"],["08","Remembers things that matter"],
+    ["09","Best reactions ever"],["10","Always shows up"],
+    ["11","Most expressive face"],["12","1 year feels like 10"],
+    ["13","Weirdly wise sometimes"],["14","100% authentic, always"],
+    ["15","Cares deeply & genuinely"],["16","Makes me feel understood"],
+    ["17","Emotionally unfiltered"],["18","Knows what she wants"],
+    ["19","Koala spirit animal 🐨"],["20","Simply irreplaceable ⚡"]
+  ];
+  const c=document.getElementById('reasonsList');
+  reasons.forEach(([n,t],i)=>{
+    const el=document.createElement('div');
+    el.className='rpill';
+    el.style.animationDelay=(i*.04)+'s';
+    el.innerHTML=`<span class="rn">${n}</span><span class="rt">${t}</span>`;
+    el.onclick=(e)=>{e.stopPropagation();burst(e.clientX,e.clientY,14);spawnGlitter(e.clientX,e.clientY);};
+    c.appendChild(el);
+  });
+})();
+
+// ===== NAV =====
+function nextPage(){goTo(cur+1);}
+function goTo(n){
+  if(n<1||n>TOTAL)return;
+  const old=document.getElementById('p'+cur);
+  const nw=document.getElementById('p'+n);
+  old.classList.remove('active','enter');
+  old.classList.add('leave');
+  setTimeout(()=>{old.classList.remove('leave');},420);
+  nw.classList.add('active','enter');
+  setTimeout(()=>nw.classList.remove('enter'),600);
+  document.getElementById('dot'+cur).classList.remove('active');
+  cur=n;
+  document.getElementById('dot'+cur).classList.add('active');
+  burst(window.innerWidth/2,window.innerHeight*.35,10);
+  if(n===8) setTimeout(finalBlast,600);
+}
+
+// ===== FX =====
+function burst(x,y,count=16){
+  const fx=document.getElementById('fx');
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    const a=Math.random()*Math.PI*2, d=50+Math.random()*100;
+    const size=5+Math.random()*6;
+    el.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border-radius:50%;background:${COLORS[i%COLORS.length]};pointer-events:none;animation:none;transform:translate(-50%,-50%)`;
+    fx.appendChild(el);
+    const kf=el.animate([
+      {transform:`translate(-50%,-50%) translate(0,0) scale(1)`,opacity:1},
+      {transform:`translate(-50%,-50%) translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(0)`,opacity:0}
+    ],{duration:500+Math.random()*300,easing:'ease-out',fill:'forwards'});
+    kf.onfinish=()=>el.remove();
+  }
+}
+
+function spawnGlitter(x,y){
+  for(let i=0;i<5;i++){
+    const el=document.createElement('div');
+    el.className='glitter';
+    el.textContent=GLITTERS[Math.floor(Math.random()*GLITTERS.length)];
+    el.style.cssText=`position:fixed;left:${x+(-30+Math.random()*60)}px;top:${y+(-10+Math.random()*10)}px;font-size:1.5rem;pointer-events:none;z-index:999;animation:none`;
+    document.body.appendChild(el);
+    el.animate([
+      {opacity:1,transform:'translateY(0) rotate(0deg) scale(1)'},
+      {opacity:0,transform:`translateY(${60+Math.random()*40}px) rotate(${-180+Math.random()*360}deg) scale(0)`}
+    ],{duration:800+Math.random()*400,easing:'ease-out',delay:i*80,fill:'forwards'}).onfinish=()=>el.remove();
+  }
+}
+
+function pikaTap(e){
+  e.stopPropagation();
+  burst(e.clientX,e.clientY,22);
+  spawnGlitter(e.clientX,e.clientY);
+}
+function koalaTap(e){
+  e.stopPropagation();
+  burst(e.clientX,e.clientY,20);
+  spawnGlitter(e.clientX,e.clientY);
+}
+function duoTap(e){
+  burst(e.clientX,e.clientY,18);
+  spawnGlitter(e.clientX,e.clientY);
+}
+
+function finalBlast(){
+  for(let i=0;i<14;i++){
+    setTimeout(()=>{
+      burst(80+Math.random()*window.innerWidth*.85, 60+Math.random()*window.innerHeight*.75, 18);
+      spawnGlitter(80+Math.random()*window.innerWidth*.85, 60+Math.random()*window.innerHeight*.6);
+    },i*200);
+  }
+}
+
+// Global click
+document.addEventListener('click',e=>{
+  spawnGlitter(e.clientX,e.clientY);
+});
+
+// Auto burst on load
+setTimeout(()=>{burst(window.innerWidth/2,window.innerHeight*.35,14);},700);
+setInterval(()=>{
+  if(cur===1||cur===8){
+    burst(80+Math.random()*window.innerWidth*.85,60+Math.random()*window.innerHeight*.5,8);
+  }
+},2800);
+</script>
+</body>
+</html>
